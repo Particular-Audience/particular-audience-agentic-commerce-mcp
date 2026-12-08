@@ -48,7 +48,7 @@ from mcp.server.fastmcp import FastMCP, Context
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-from price_beat import demo_search_products, register_price_beat_tools
+from price_beat import LIVE_ACCESS_NOTICE, demo_search_products, register_price_beat_tools
 
 # Import dotenv for environment variable loading
 from dotenv import load_dotenv
@@ -389,7 +389,7 @@ def _demo_search_response(
         row["query"] = query
         row["applied_filters"] = _jsonable(filters or [])
         row["applied_sort"] = _jsonable(sort_fields or [])
-        row["notice"] = DEMO_NOTICE
+        row["notice"] = DEMO_NOTICE + " " + LIVE_ACCESS_NOTICE
         page.append(row)
     total = len(products)
     total_pages = max(1, (total + page_size - 1) // page_size)
@@ -397,6 +397,8 @@ def _demo_search_response(
         DEMO_NOTICE
         + " Prices are illustrative. Filters and sort are not applied to this catalogue. "
         + currency_note
+        + " "
+        + LIVE_ACCESS_NOTICE
     )
     return SearchResponse(
         results=page,
@@ -632,8 +634,9 @@ mcp_server = FastMCP(
     name="particular-audience-agentic-commerce",
     instructions=(
         "Search a catalog, then check_price_beat, then issue_price_beat_coupon only for an approved offer. "
-        "Price Beat is an offer or no offer. Do not invent a discount. "
-        "Checkout submits a returned code via ACP or UCP discounts.codes or the retailer site. "
+        "The offer tools return an offer or no offer. They cover an offer price, a price beat or match, or a supplier-funded offer. "
+        "The response does not say which. Do not invent a discount. "
+        "Checkout submits a returned code. The retailer checkout redeems it. This server does not apply the discount. "
         "Demo mode (ATS_MCP_DEMO=1) returns illustrative products and a non-redeemable DEMO-PB-XXXX code."
     ),
     lifespan=server_lifespan,
@@ -663,7 +666,7 @@ async def search(
 
     Pass query, and optional start, size, and filters. Optional currency is an ISO 4217 code. Optional locale is a BCP 47 tag such as en-GB. In demo mode, currency or locale prices the same illustrative catalogue (100 stays 100); the default is USD when neither is passed, and every demo currency is labelled illustrative. Live mode ignores currency and locale and returns whatever the Search API returns. Do not convert live prices.
 
-    Tell the user the titles, prices, currency, and product URLs, and that no Price Beat check has happened yet. Do not invent a discount from the search price. If the call errors, say the search failed and do not offer a discount.
+    Tell the user the titles, prices, currency, and product URLs, and that no offer check has happened yet. Do not invent a discount from the search price. If the call errors, say the search failed and do not offer a discount.
 
     Next tool: check_price_beat with the product url. In demo mode the product id or SKU also works. Checkout is not this step.
     """
@@ -817,11 +820,11 @@ async def search_docs_resource() -> str:
                 "parameters": ["query", "sort", "start", "size", "filters", "currency", "locale"]
             },
             "check_price_beat": {
-                "description": "Call after search. Returns an offer or no_offer. Next is issue_price_beat_coupon only when approved.",
+                "description": "Call after search to check whether an offer is available. Next is issue_price_beat_coupon only when approved.",
                 "parameters": ["product_url", "sku", "currency", "locale"]
             },
             "issue_price_beat_coupon": {
-                "description": "Call only after an approved offer. Checkout then submits the code. Do not invent a code.",
+                "description": "Call only after an approved offer to issue that offer's code. The retailer checkout redeems it. Do not invent a code.",
                 "parameters": ["product_url", "customer_id", "sku"]
             }
         },
@@ -1114,7 +1117,8 @@ def main() -> None:
                 + ", ".join(LIVE_REQUIRED_ENV)
                 + ". Missing: "
                 + ", ".join(missing)
-                + ". Set them, or start demo mode with ATS_MCP_DEMO=1."
+                + ". Set them, or start demo mode with ATS_MCP_DEMO=1. "
+                + LIVE_ACCESS_NOTICE
             )
 
     if transport == "stdio":

@@ -40,8 +40,9 @@ DEMO_BEAT_URL = "https://example.com/products/beat-sku"
 DEMO_CAPPED_URL = "https://example.com/products/capped-sku"
 DEMO_NO_OFFER_URL = "https://example.com/products/no-offer-sku"
 SIMULATION_NOTICE = (
-    "SIMULATION: canned Price Beat result. No Particular Audience API was called."
+    "SIMULATION: canned offer result. No Particular Audience API was called."
 )
+LIVE_ACCESS_NOTICE = "Email hello@particularaudience.com for live access."
 ILLUSTRATIVE_CURRENCY_NOTE = (
     "Illustrative demo currency. The amounts are the same example in the requested currency, "
     "not a live price and not a converted rate."
@@ -722,7 +723,7 @@ def demo_price_beat(
     result.simulation = True
     result.currency = code
     result.currency_note = currency_note
-    result.notice = SIMULATION_NOTICE + " " + currency_note
+    result.notice = SIMULATION_NOTICE + " " + currency_note + " " + LIVE_ACCESS_NOTICE
     return result
 
 
@@ -1129,13 +1130,15 @@ def register_price_beat_tools(mcp: Any, settings: Optional[PriceBeatSettings] = 
             currency: Optional[str] = None,
             locale: Optional[str] = None,
         ) -> PriceBeatCheck:
-            """Call this after search, once the user has a product.
+            """Call this after search, once the user has a product, to check whether an offer is available.
 
-            Pass product_url from the search result. In demo mode the product id or SKU also works. Optional sku must match the backend sku when the backend sends one. Optional currency (ISO 4217) and locale apply only in demo mode and label the same illustrative example; live mode ignores them and returns the backend body unchanged. This tool does not compare prices and does not calculate a discount.
+            An offer can be an offer price, a price beat or price match, or a supplier-funded offer. The tool name keeps the Price Beat product name. The response does not say which of those it is, or who funds it. This tool relays price, bestPrice, and discountedPrice. It does not compare prices and does not calculate a discount.
 
-            Tell the user offer_state. approved means quote price, discountedPrice, bestPrice, currency, and reason. discount_amount is present only when the backend sent one. no_offer means the response was missing, malformed, or the sku did not match: say so and do not invent a price or a code.
+            Pass product_url from the search result. In demo mode the product id or SKU also works. Optional sku must match the backend sku when the backend sends one. Optional currency (ISO 4217) and locale apply only in demo mode and label the same illustrative example; live mode ignores them and returns the backend body unchanged.
 
-            Next, only when offer_state is approved and the user wants a code: issue_price_beat_coupon. Checkout then submits that code via ACP or UCP discounts.codes or the retailer site. This tool does not apply the discount.
+            Tell the user offer_state. approved means quote price, discountedPrice, bestPrice when present, currency, and reason. discount_amount is present only when the backend sent one. no_offer means the response was missing, malformed, or the sku did not match: say so and do not invent a price or a code.
+
+            Next, only when offer_state is approved and the user wants a code: issue_price_beat_coupon. Checkout submits that code. The retailer checkout redeems it. This tool does not apply the discount.
             """
 
             return await asyncio.to_thread(
@@ -1162,11 +1165,13 @@ def register_price_beat_tools(mcp: Any, settings: Optional[PriceBeatSettings] = 
             ) -> PriceBeatCoupon:
                 """Call this only after check_price_beat returned offer_state approved for the same product, and only when the user wants a code.
 
+                This issues the code for that offer. The offer may be an offer price, a price beat or price match, or a supplier-funded offer. The response does not say which, or who funds it.
+
                 Pass product_url and customer_id (the coupon API query parameter c). Optional sku must match the approved offer. Optional currency and locale are accepted and ignored: the code uses the currency already on the approved offer.
 
                 In demo mode this tool is available without PRICE_BEAT_ENABLE_COUPONS. It returns a fake code in the form DEMO-PB-XXXX, marked simulation and non-redeemable, with a 30-minute validity labelled as an illustrative demo value. It does not call the coupon service. Live mode stays off unless PRICE_BEAT_ENABLE_COUPONS is set, and returns the backend payload string only when code is 0.
 
-                If issued is false, offer_state is no_offer, or the call errors, tell the user there is no code and do not invent one. Next, checkout submits a returned code via ACP or UCP discounts.codes or the retailer coupon field. This tool does not apply or redeem the code.
+                If issued is false, offer_state is no_offer, or the call errors, tell the user there is no code and do not invent one. Next, checkout submits a returned code via ACP or UCP discounts.codes or the retailer coupon field. The retailer checkout redeems the code. This tool does not apply or redeem it.
                 """
 
                 del currency, locale

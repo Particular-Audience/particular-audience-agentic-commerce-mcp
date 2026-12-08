@@ -76,7 +76,7 @@ def _readme_examples(text: str) -> dict[str, object]:
 
 class ReadmeDemoExamples(unittest.TestCase):
     def test_readme_has_registry_owner_marker(self) -> None:
-        marker = "<!-- mcp-name: io.github.particular-audience/particular-audience-agentic-commerce -->"
+        marker = "<!-- mcp-name: io.github.Particular-Audience/particular-audience-agentic-commerce -->"
         lines = README.read_text(encoding="utf-8").splitlines()
         self.assertIn(marker, lines)
 

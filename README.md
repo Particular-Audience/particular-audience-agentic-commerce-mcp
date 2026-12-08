@@ -1,16 +1,22 @@
 # Particular Audience Agentic Commerce MCP
 
-<!-- mcp-name: io.github.particular-audience/particular-audience-agentic-commerce -->
+<!-- mcp-name: io.github.Particular-Audience/particular-audience-agentic-commerce -->
 
-Combines Adaptive Transformer Search (ATS) product search and Price Beat offers for shopping agents.
+The hybrid Particular Audience MCP for shopping agents: Adaptive Transformer Search (ATS) product search plus offers through one endpoint. The offer tools cover offer prices, price beat and price match, and supplier-funded offers.
 
-This server searches a retailer's catalog with Particular Audience Adaptive Transformer Search, then checks DiscoveryOS Price Beat for that product. Price Beat is an offer or no offer. Particular Audience decides eligibility in the DiscoveryOS backend. This server relays that result and, when asked, retrieves a preloaded coupon code. It does not invent a discount.
+ATS is Particular Audience's search engine. For search only, use the specialist ATS MCP: [adaptive-transformer-search-mcp](https://github.com/Particular-Audience/adaptive-transformer-search-mcp).
+
+The tools are named `check_price_beat` and `issue_price_beat_coupon` after the Price Beat product. They cover all three uses. The offer tools return an offer or no offer. Particular Audience decides eligibility and pricing. This server relays that result and, when asked, retrieves a preloaded code. It does not invent a discount, and it does not apply one. The retailer checkout redeems the code.
 
 Demo mode needs no credentials. Search returns illustrative products on `example.com`. `check_price_beat` and `issue_price_beat_coupon` stay on that canned path and do not call the Particular Audience API.
 
 ```bash
 ATS_MCP_DEMO=1 uvx particular-audience-agentic-commerce-mcp
 ```
+
+## Get access
+
+Demo mode works with no setup. There is no Particular Audience hosted public endpoint yet. Run this server locally, or self-host it. For live search or offers on your catalogue, email hello@particularaudience.com. Particular Audience supplies your CLIENT_ID, CLIENT_SHORTCODE and CLIENT_SECRET, the endpoints, and the Price Beat retailer settings. Hosted access comes through that same address.
 
 From a checkout of this repository, before the package is on PyPI:
 
@@ -27,13 +33,13 @@ Call the tools in this order:
 
 If a tool returns `no_offer`, `issued: false`, or an error, tell the user there is no discount and stop. Do not make up a price or a code.
 
-Demo products, default currency USD. Every demo currency is illustrative. Pass optional `currency` (ISO 4217) or `locale` to label the same amounts. Live mode returns the backend payload as-is and does not convert currency.
+Demo products, default currency USD. Every demo currency is illustrative. Pass optional `currency` (ISO 4217) or `locale` to label the same amounts. Live mode returns the backend payload as-is and does not convert currency. The ids, URLs, and amounts below are fixed. The labels show the three offer uses: `DEMO-SELF` is an offer price, `DEMO-BEAT` is a price beat, and `DEMO-CAPPED` is a capped offer, such as a supplier-funded one. `DEMO-NO-OFFER` is no offer. The response does not name which use it is.
 
 | Id | URL | `check_price_beat` result |
 | --- | --- | --- |
-| `DEMO-SELF` | `https://example.com/products/self-discount` | Approved. `price` 100, `discountedPrice` 95, `bestPrice` omitted. Coupon `DEMO-PB-SLF1`. |
-| `DEMO-BEAT` | `https://example.com/products/beat-sku` | Approved. `price` 119, `bestPrice` 112, `discountedPrice` 111.9. Coupon `DEMO-PB-BEA1`. |
-| `DEMO-CAPPED` | `https://example.com/products/capped-sku` | Approved. `price` 100, `bestPrice` 80, `discountedPrice` 90. Coupon `DEMO-PB-CAP1`. |
+| `DEMO-SELF` | `https://example.com/products/self-discount` | Offer price. Approved. `price` 100, `discountedPrice` 95, `bestPrice` omitted. Coupon `DEMO-PB-SLF1`. |
+| `DEMO-BEAT` | `https://example.com/products/beat-sku` | Price beat. Approved. `price` 119, `bestPrice` 112, `discountedPrice` 111.9. Coupon `DEMO-PB-BEA1`. |
+| `DEMO-CAPPED` | `https://example.com/products/capped-sku` | Capped offer, such as a supplier-funded offer. Approved. `price` 100, `bestPrice` 80, `discountedPrice` 90. Coupon `DEMO-PB-CAP1`. |
 | `DEMO-NO-OFFER` | `https://example.com/products/no-offer-sku` | `no_offer`. No coupon. |
 
 ## Example responses (demo mode)
@@ -60,7 +66,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
       "query": "walking shoes",
       "applied_filters": [],
       "applied_sort": [],
-      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search."
+      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Email hello@particularaudience.com for live access."
     },
     {
       "demo": true,
@@ -75,7 +81,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
       "query": "walking shoes",
       "applied_filters": [],
       "applied_sort": [],
-      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search."
+      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Email hello@particularaudience.com for live access."
     },
     {
       "demo": true,
@@ -90,7 +96,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
       "query": "walking shoes",
       "applied_filters": [],
       "applied_sort": [],
-      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search."
+      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Email hello@particularaudience.com for live access."
     },
     {
       "demo": true,
@@ -105,7 +111,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
       "query": "walking shoes",
       "applied_filters": [],
       "applied_sort": [],
-      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search."
+      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Email hello@particularaudience.com for live access."
     }
   ],
   "pagination": {
@@ -117,7 +123,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
   "aggregations": {
     "demo": true,
     "illustrative": true,
-    "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Prices are illustrative. Filters and sort are not applied to this catalogue. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate.",
+    "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Prices are illustrative. Filters and sort are not applied to this catalogue. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate. Email hello@particularaudience.com for live access.",
     "query": "walking shoes",
     "currency": "USD",
     "currency_note": "Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate.",
@@ -153,10 +159,10 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
   "expires_at": null,
   "coupon_eligible": true,
   "reason": "Illustrative approved offer. The demo backend reported discountedPrice below price. bestPrice is metadata only.",
-  "rationale": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Illustrative approved offer. The demo backend reported discountedPrice below price. bestPrice is metadata only.",
-  "checked_at": "2026-12-08T16:53:08+00:00",
+  "rationale": "SIMULATION: canned offer result. No Particular Audience API was called. Illustrative approved offer. The demo backend reported discountedPrice below price. bestPrice is metadata only.",
+  "checked_at": "2026-12-08T18:07:14+00:00",
   "simulation": true,
-  "notice": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate.",
+  "notice": "SIMULATION: canned offer result. No Particular Audience API was called. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate. Email hello@particularaudience.com for live access.",
   "submission_state": "not_submitted",
   "application_state": "not_applied",
   "agent_redeems": false,
@@ -187,10 +193,10 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
   "expires_at": null,
   "coupon_eligible": false,
   "reason": "Illustrative no-offer. The demo backend did not approve a discount. Do not invent one.",
-  "rationale": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Illustrative no-offer. The demo backend did not approve a discount. Do not invent one.",
-  "checked_at": "2026-12-08T16:53:08+00:00",
+  "rationale": "SIMULATION: canned offer result. No Particular Audience API was called. Illustrative no-offer. The demo backend did not approve a discount. Do not invent one.",
+  "checked_at": "2026-12-08T18:07:14+00:00",
   "simulation": true,
-  "notice": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate.",
+  "notice": "SIMULATION: canned offer result. No Particular Audience API was called. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate. Email hello@particularaudience.com for live access.",
   "submission_state": "not_submitted",
   "application_state": "not_applied",
   "agent_redeems": false,
@@ -212,7 +218,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
   "amount": "7.1",
   "amount_units": "unconfirmed_api_units",
   "currency": "USD",
-  "expires_at": "2026-12-08T17:23:08+00:00",
+  "expires_at": "2026-12-08T18:37:14+00:00",
   "validity_window": "30 minutes",
   "validity_note": "Illustrative demo value. Not a live expiry. The code is a simulation and is non-redeemable.",
   "code_redeemable": false,
@@ -222,14 +228,14 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
     "retailer": "demo",
     "amount": "7.1",
     "currency": "USD",
-    "expires_at": "2026-12-08T17:23:08+00:00",
+    "expires_at": "2026-12-08T18:37:14+00:00",
     "scope": "product_url"
   },
   "offer_state": "approved",
   "submission_state": "not_submitted",
   "application_state": "not_applied",
   "simulation": true,
-  "rationale": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Fake code DEMO-PB-BEA1 is a simulation and is non-redeemable. The 30-minute validity is an illustrative demo value, not a live expiry. Do not present it as a real discount code. A returned code is submitted, not applied. Only the retailer checkout confirms the discount, including ACP or UCP discounts.applied. The agent must not redeem the code. The retailer is merchant of record.",
+  "rationale": "SIMULATION: canned offer result. No Particular Audience API was called. Fake code DEMO-PB-BEA1 is a simulation and is non-redeemable. The 30-minute validity is an illustrative demo value, not a live expiry. Do not present it as a real discount code. A returned code is submitted, not applied. Only the retailer checkout confirms the discount, including ACP or UCP discounts.applied. The agent must not redeem the code. The retailer is merchant of record.",
   "submit_via": [
     "acp.discounts.codes",
     "ucp.discounts.codes",
@@ -254,10 +260,10 @@ CLIENT_ID="your_client_id" CLIENT_SHORTCODE="your_client_shortcode" CLIENT_SECRE
 
 ### Docker
 
-The image runs as uid 10001, builds with no secrets, and defaults to stdio. Pass `-i` so the client can write to the server's stdin. After the `v0.2.1` image is published:
+The image runs as uid 10001, builds with no secrets, and defaults to stdio. Pass `-i` so the client can write to the server's stdin. After the `v0.2.2` image is published:
 
 ```bash
-docker run -i --rm -e ATS_MCP_DEMO=1 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.1
+docker run -i --rm -e ATS_MCP_DEMO=1 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.2
 ```
 
 From this repository:
@@ -269,16 +275,16 @@ docker build -t particular-audience-agentic-commerce-mcp . && docker run -i --rm
 Live container, stdio:
 
 ```bash
-docker run -i --rm --env-file .env ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.1
+docker run -i --rm --env-file .env ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.2
 ```
 
 SSE and streamable HTTP are optional. `HOST` defaults to `127.0.0.1`. Set `HOST=0.0.0.0` when a container should publish the port. `PORT` applies to both HTTP transports. `MESSAGE_PATH` is read only when `MCP_TRANSPORT=sse`. Streamable HTTP is served at `/mcp`. Set `MCP_INBOUND_BEARER_TOKEN` to require `Authorization: Bearer <token>` on SSE and streamable HTTP. Stdio ignores that variable. Leave it unset to allow unauthenticated HTTP, which is appropriate only on localhost.
 
 ```bash
-docker run --rm -p 3000:3000 -e MCP_TRANSPORT=sse -e ATS_MCP_DEMO=1 -e PORT=3000 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.1
+docker run --rm -p 3000:3000 -e MCP_TRANSPORT=sse -e ATS_MCP_DEMO=1 -e PORT=3000 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.2
 ```
 
-A Docker client uses the same `mcpServers` entry as below, with `command` set to `docker` and `args` set to `run`, `-i`, `--rm`, the `-e` flags, and `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.1`.
+A Docker client uses the same `mcpServers` entry as below, with `command` set to `docker` and `args` set to `run`, `-i`, `--rm`, the `-e` flags, and `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.2`.
 
 ## Client configuration
 
@@ -352,17 +358,17 @@ Private clients can send `Authorization: Bearer` when `MCP_INBOUND_BEARER_TOKEN`
 
 ## Price Beat
 
-DiscoveryOS applies the retailer's pricing rules. `check_price_beat` calls the documented Price Beat endpoint and returns `price`, `bestPrice`, and `discountedPrice`. `offer_state` is `approved` when `price` and `discountedPrice` are present and numeric, including when the offer price is equal to or above the list price. `no_offer` means validation failed: the response was missing or not an object, an amount was negative or not a number, an expiry was not a timestamp, or the caller sku did not match a sku the backend sent. A `discount` field on the body is relayed as `discount_amount`. This server does not compare the prices and does not calculate a discount.
+The offer tools use the Price Beat product. They cover an offer price, a price beat or price match, and a supplier-funded offer. The response does not say which, or who funds it. DiscoveryOS applies the retailer's pricing rules. `check_price_beat` calls the documented Price Beat endpoint and returns `price`, `bestPrice`, and `discountedPrice`. `offer_state` is `approved` when `price` and `discountedPrice` are present and numeric, including when the offer price is equal to or above the list price. `no_offer` means validation failed: the response was missing or not an object, an amount was negative or not a number, an expiry was not a timestamp, or the caller sku did not match a sku the backend sent. A `discount` field on the body is relayed as `discount_amount`. This server does not compare the prices and does not calculate a discount.
 
-`issue_price_beat_coupon` retrieves a preloaded code. Live mode leaves it off unless `PRICE_BEAT_ENABLE_COUPONS` is set. Checkout submits the code. The agent does not redeem it. On an agent-assisted checkout that is ACP `discounts.codes` for ChatGPT or UCP `discounts.codes` for Google. The same code can go through the retailer's own site or app.
+`issue_price_beat_coupon` retrieves a preloaded code for that offer. Live mode leaves it off unless `PRICE_BEAT_ENABLE_COUPONS` is set. Checkout submits the code. This server does not apply the discount. The retailer checkout redeems the code. On an agent-assisted checkout that is ACP `discounts.codes` for ChatGPT or UCP `discounts.codes` for Google. The same code can go through the retailer's own site or app.
 
 Request paths, the `/coupon` heading versus `/b2b/coupon`, the `d=180` sample, currency and unit scale, `mark_as_used`, and Trade Media co-funding are in [docs/backend-contract.md](docs/backend-contract.md).
 
-`server.json` is the manifest for the official MCP registry. The registry name is `io.github.particular-audience/particular-audience-agentic-commerce` because that schema requires a namespace. `smithery.yaml` is the stdio start command for Smithery. Smithery submission is still a separate step. The tag workflow publishes `server.json` after PyPI and the image.
+`server.json` is the manifest for the official MCP registry. The registry name is `io.github.Particular-Audience/particular-audience-agentic-commerce` because that schema requires a namespace and the GitHub organization login is `Particular-Audience`. `smithery.yaml` is the stdio start command for Smithery. Smithery submission is still a separate step. The tag workflow publishes `server.json` after PyPI and the image.
 
 ### Glama
 
-`glama.json` names this server `particular-audience-agentic-commerce` and names the GitHub user who can claim it (`jameswstaylor`). Add this repository as its own Glama server. The listing for `adaptive-transformer-search-mcp` is a different server.
+`glama.json` names this server `particular-audience-agentic-commerce` and names the GitHub user who can claim it (`jameswstaylor`). Add this repository as its own Glama server. [adaptive-transformer-search-mcp](https://github.com/Particular-Audience/adaptive-transformer-search-mcp) is the specialist ATS-only MCP, a different server.
 
 Glama builds the server and runs `initialize`, `tools/list`, `resources/list`, and `prompts/list` with no real secrets. Set `ATS_MCP_DEMO=1` in the Dockerfile admin environment so that check can start the process. Keep `MCP_TRANSPORT` at `stdio` (the default). Do not put live credentials in the build. After the build test passes, use Make Release on Glama. That release is separate from the git tag below.
 
@@ -370,7 +376,7 @@ If the admin form asks for build steps instead of this repository's Dockerfile, 
 
 ### Releasing
 
-Publishing is manual. Nothing in this repo is published by a pull request. On a tag named `v` plus the `pyproject.toml` version (for this release, `v0.2.1`), `.github/workflows/release.yml` publishes without committed secrets:
+Publishing is manual. Nothing in this repo is published by a pull request. On a tag named `v` plus the `pyproject.toml` version (for this release, `v0.2.2`), `.github/workflows/release.yml` publishes without committed secrets:
 
 - Pushes `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:<version>` and `:latest` using `GITHUB_TOKEN`.
 - Builds the sdist and wheel with `uv build` and uploads them to PyPI with [trusted publishing](https://docs.pypi.org/trusted-publishers/) (OIDC). The PyPI project name is `particular-audience-agentic-commerce-mcp`.
@@ -388,10 +394,10 @@ Repo settings required before the first tag:
 3. The release jobs set their own permissions (`packages: write` for the image, `id-token: write` for PyPI and the registry). The repository Actions default can stay read-only. No personal access token is stored in the repo.
 4. After the first image push, open the `particular-audience-agentic-commerce-mcp` package on ghcr.io and set the visibility to public if `docker pull` should work without a login.
 
-Then push the tag `v0.2.1`. The workflow rejects a tag that does not match `project.version`.
+Then push the tag `v0.2.2`. The workflow rejects a tag that does not match `project.version`.
 
 ## License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
 
-The tree was imported from the public repository [Particular-Audience/adaptive-transformer-search-mcp](https://github.com/Particular-Audience/adaptive-transformer-search-mcp) at commit [`09c8f09`](https://github.com/Particular-Audience/adaptive-transformer-search-mcp/commit/09c8f0945f2079e466868b7933acdf7a1cb6cec6) on branch `release/v0.2.0` (pull request 10). This repository is maintained independently. The original project is MIT licensed.
+The tree was imported from the public repository [Particular-Audience/adaptive-transformer-search-mcp](https://github.com/Particular-Audience/adaptive-transformer-search-mcp) at commit [`09c8f09`](https://github.com/Particular-Audience/adaptive-transformer-search-mcp/commit/09c8f0945f2079e466868b7933acdf7a1cb6cec6) on branch `release/v0.2.0` (pull request 10). That repository remains the specialist ATS-only MCP. This repository is maintained independently. The original project is MIT licensed.

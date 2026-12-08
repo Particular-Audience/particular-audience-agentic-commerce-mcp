@@ -16,7 +16,7 @@ FROM python:3.11-slim
 LABEL org.opencontainers.image.source="https://github.com/Particular-Audience/particular-audience-agentic-commerce-mcp" \
       org.opencontainers.image.description="Particular Audience Agentic Commerce MCP server" \
       org.opencontainers.image.licenses="MIT" \
-      io.modelcontextprotocol.server.name="io.github.particular-audience/particular-audience-agentic-commerce"
+      io.modelcontextprotocol.server.name="io.github.Particular-Audience/particular-audience-agentic-commerce"
 
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin mcp
 

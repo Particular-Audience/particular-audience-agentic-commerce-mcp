@@ -2,7 +2,7 @@
 #
 # PyPI: trusted publishing (OIDC). GitHub environment name: pypi.
 # GHCR: GITHUB_TOKEN with packages: write.
-# The tag must match pyproject version, e.g. v0.2.1 for version 0.2.1.
+# The tag must match pyproject version, e.g. v0.2.2 for version 0.2.2.
 # Required repo settings are documented in README.md under "Releasing".
 
 name: Release
