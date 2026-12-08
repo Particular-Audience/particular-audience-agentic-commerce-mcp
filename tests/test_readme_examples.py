@@ -75,6 +75,11 @@ def _readme_examples(text: str) -> dict[str, object]:
 
 
 class ReadmeDemoExamples(unittest.TestCase):
+    def test_readme_has_registry_owner_marker(self) -> None:
+        marker = "<!-- mcp-name: io.github.particular-audience/particular-audience-agentic-commerce -->"
+        lines = README.read_text(encoding="utf-8").splitlines()
+        self.assertIn(marker, lines)
+
     def test_readme_examples_match_demo_tool_output(self) -> None:
         examples = _readme_examples(README.read_text(encoding="utf-8"))
         expected_titles = [

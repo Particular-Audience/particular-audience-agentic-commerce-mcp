@@ -1,5 +1,7 @@
 # Particular Audience Agentic Commerce MCP
 
+<!-- mcp-name: io.github.particular-audience/particular-audience-agentic-commerce -->
+
 Combines Adaptive Transformer Search (ATS) product search and Price Beat offers for shopping agents.
 
 This server searches a retailer's catalog with Particular Audience Adaptive Transformer Search, then checks DiscoveryOS Price Beat for that product. Price Beat is an offer or no offer. Particular Audience decides eligibility in the DiscoveryOS backend. This server relays that result and, when asked, retrieves a preloaded coupon code. It does not invent a discount.
@@ -252,10 +254,10 @@ CLIENT_ID="your_client_id" CLIENT_SHORTCODE="your_client_shortcode" CLIENT_SECRE
 
 ### Docker
 
-The image runs as uid 10001, builds with no secrets, and defaults to stdio. Pass `-i` so the client can write to the server's stdin. After the `v0.2.0` image is published:
+The image runs as uid 10001, builds with no secrets, and defaults to stdio. Pass `-i` so the client can write to the server's stdin. After the `v0.2.1` image is published:
 
 ```bash
-docker run -i --rm -e ATS_MCP_DEMO=1 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.0
+docker run -i --rm -e ATS_MCP_DEMO=1 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.1
 ```
 
 From this repository:
@@ -267,16 +269,16 @@ docker build -t particular-audience-agentic-commerce-mcp . && docker run -i --rm
 Live container, stdio:
 
 ```bash
-docker run -i --rm --env-file .env ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.0
+docker run -i --rm --env-file .env ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.1
 ```
 
 SSE and streamable HTTP are optional. `HOST` defaults to `127.0.0.1`. Set `HOST=0.0.0.0` when a container should publish the port. `PORT` applies to both HTTP transports. `MESSAGE_PATH` is read only when `MCP_TRANSPORT=sse`. Streamable HTTP is served at `/mcp`. Set `MCP_INBOUND_BEARER_TOKEN` to require `Authorization: Bearer <token>` on SSE and streamable HTTP. Stdio ignores that variable. Leave it unset to allow unauthenticated HTTP, which is appropriate only on localhost.
 
 ```bash
-docker run --rm -p 3000:3000 -e MCP_TRANSPORT=sse -e ATS_MCP_DEMO=1 -e PORT=3000 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.0
+docker run --rm -p 3000:3000 -e MCP_TRANSPORT=sse -e ATS_MCP_DEMO=1 -e PORT=3000 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.1
 ```
 
-A Docker client uses the same `mcpServers` entry as below, with `command` set to `docker` and `args` set to `run`, `-i`, `--rm`, the `-e` flags, and `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.0`.
+A Docker client uses the same `mcpServers` entry as below, with `command` set to `docker` and `args` set to `run`, `-i`, `--rm`, the `-e` flags, and `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.1`.
 
 ## Client configuration
 
@@ -321,7 +323,8 @@ Where each client keeps that file:
 | `HOST` | HTTP only | `127.0.0.1` | Bind address for SSE and streamable HTTP. Use `0.0.0.0` to publish a container port. |
 | `PORT` | HTTP only | `3000` | Bind port for SSE and streamable HTTP. |
 | `MESSAGE_PATH` | SSE only | `/mcp/messages/` | Path for SSE POST messages. Streamable HTTP stays on `/mcp`. |
-| `MCP_INBOUND_BEARER_TOKEN` | HTTP only | unset | When set, SSE and streamable HTTP require this bearer token. Stdio ignores it. |
+| `MCP_INBOUND_BEARER_TOKEN` | HTTP only | unset | When set, SSE and streamable HTTP require this bearer token. `GET /healthz` does not. Stdio ignores it. |
+| `LOG_LEVEL` | optional | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL`. Search logs at INFO are status, item count, and latency. |
 | `ENABLE_PRICE_BEAT` | optional | off | Register `check_price_beat` when the Price Beat endpoint, retailer, and selected auth are set. |
 | `PRICE_BEAT_API_ENDPOINT` | live Price Beat | | Origin for `/price-beat` and `/b2b/coupon`. |
 | `PRICE_BEAT_RETAILER` | live Price Beat | | `retailer` / coupon `client` value. Not read from `CLIENT_SHORTCODE`. |
@@ -333,6 +336,20 @@ Where each client keeps that file:
 
 A `.env` file in the working directory is loaded when present. See `env.sample`.
 
+## Hosting in production
+
+This server is single-tenant. Run one deployment per retailer. That process holds one retailer's search credentials and one Price Beat retailer id. Do not point two retailers at the same process.
+
+Live mode needs `CLIENT_ID`, `CLIENT_SHORTCODE`, `CLIENT_SECRET`, `AUTH_ENDPOINT`, and `SEARCH_API_ENDPOINT`. Price Beat also needs `ENABLE_PRICE_BEAT`, `PRICE_BEAT_API_ENDPOINT`, and `PRICE_BEAT_RETAILER`. Leave `ATS_MCP_DEMO` unset.
+
+For HTTP, set `MCP_TRANSPORT` to `streamable-http` or `sse`, `HOST` to `0.0.0.0`, and `PORT` (default `3000`). Streamable HTTP is served at `/mcp`. SSE POST messages use `MESSAGE_PATH` (default `/mcp/messages/`). `GET /healthz` returns 200 and does not call Particular Audience. Terminate TLS at the load balancer. The process speaks plain HTTP behind it. When `HOST` is not loopback, DNS rebinding checks are off because the load balancer owns the Host header.
+
+Streamable HTTP is stateless. Add replicas behind the load balancer. Sticky sessions are not required.
+
+Private clients can send `Authorization: Bearer` when `MCP_INBOUND_BEARER_TOKEN` is set. Stdio ignores that variable, and `/healthz` does not require the token. A public shopping agent should not be given that shared secret. Put an open, rate-limited endpoint behind a WAF, or put OAuth in front of this process. This server does not implement OAuth.
+
+`LOG_LEVEL` defaults to `INFO`. At that level a search log line is the HTTP status, the item count, and the latency. The request body and the result payload are not written at INFO.
+
 ## Price Beat
 
 DiscoveryOS applies the retailer's pricing rules. `check_price_beat` calls the documented Price Beat endpoint and returns `price`, `bestPrice`, and `discountedPrice`. `offer_state` is `approved` when `price` and `discountedPrice` are present and numeric, including when the offer price is equal to or above the list price. `no_offer` means validation failed: the response was missing or not an object, an amount was negative or not a number, an expiry was not a timestamp, or the caller sku did not match a sku the backend sent. A `discount` field on the body is relayed as `discount_amount`. This server does not compare the prices and does not calculate a discount.
@@ -341,7 +358,7 @@ DiscoveryOS applies the retailer's pricing rules. `check_price_beat` calls the d
 
 Request paths, the `/coupon` heading versus `/b2b/coupon`, the `d=180` sample, currency and unit scale, `mark_as_used`, and Trade Media co-funding are in [docs/backend-contract.md](docs/backend-contract.md).
 
-`server.json` is the manifest for the official MCP registry. The registry name is `io.github.particular-audience/particular-audience-agentic-commerce` because that schema requires a namespace. `smithery.yaml` is the stdio start command for Smithery. Neither file publishes the server. Submitting them is a separate step after the package is on PyPI.
+`server.json` is the manifest for the official MCP registry. The registry name is `io.github.particular-audience/particular-audience-agentic-commerce` because that schema requires a namespace. `smithery.yaml` is the stdio start command for Smithery. Smithery submission is still a separate step. The tag workflow publishes `server.json` after PyPI and the image.
 
 ### Glama
 
@@ -353,10 +370,11 @@ If the admin form asks for build steps instead of this repository's Dockerfile, 
 
 ### Releasing
 
-Publishing is manual. Nothing in this repo is published by a pull request. On a tag named `v` plus the `pyproject.toml` version (for this release, `v0.2.0`), `.github/workflows/release.yml` does two things, both without committed secrets:
+Publishing is manual. Nothing in this repo is published by a pull request. On a tag named `v` plus the `pyproject.toml` version (for this release, `v0.2.1`), `.github/workflows/release.yml` publishes without committed secrets:
 
 - Pushes `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:<version>` and `:latest` using `GITHUB_TOKEN`.
 - Builds the sdist and wheel with `uv build` and uploads them to PyPI with [trusted publishing](https://docs.pypi.org/trusted-publishers/) (OIDC). The PyPI project name is `particular-audience-agentic-commerce-mcp`.
+- Then runs `mcp-publisher login github-oidc` and `mcp-publisher publish` for `server.json`. If that step fails, the PyPI release and the image stay published.
 
 Repo settings required before the first tag:
 
@@ -367,10 +385,10 @@ Repo settings required before the first tag:
    - Repository name: `particular-audience-agentic-commerce-mcp`
    - Workflow name: `release.yml`
    - Environment name: `pypi`
-3. GitHub Actions must be allowed to create packages. If the organization sets workflow permissions to read-only, switch this repository (Settings, Actions, General, Workflow permissions) to read and write, so the job's `packages: write` grant is honored. No personal access token is stored in the repo.
+3. The release jobs set their own permissions (`packages: write` for the image, `id-token: write` for PyPI and the registry). The repository Actions default can stay read-only. No personal access token is stored in the repo.
 4. After the first image push, open the `particular-audience-agentic-commerce-mcp` package on ghcr.io and set the visibility to public if `docker pull` should work without a login.
 
-Then push the tag `v0.2.0`. The workflow rejects a tag that does not match `project.version`.
+Then push the tag `v0.2.1`. The workflow rejects a tag that does not match `project.version`.
 
 ## License
 

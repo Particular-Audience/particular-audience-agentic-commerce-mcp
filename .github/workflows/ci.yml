@@ -25,3 +25,7 @@ jobs:
         run: uv run --python 3.11 python tests/smoke_demo.py
       - name: README demo examples match demo output
         run: uv run --python 3.11 python tests/test_readme_examples.py
+      - name: HTTP hosting checks
+        run: uv run --python 3.11 python tests/test_http_hosting.py
+      - name: Search log redaction
+        run: uv run --python 3.11 python tests/test_search_logging.py

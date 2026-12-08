@@ -1,6 +1,6 @@
 [project]
 name = "particular-audience-agentic-commerce-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Particular Audience Agentic Commerce MCP: ATS product search and Price Beat offers"
 readme = "README.md"
 requires-python = ">=3.11"

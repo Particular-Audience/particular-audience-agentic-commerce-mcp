@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+
+- Add the MCP registry ownership marker to the README and an OCI image label plus a `server.json` OCI package pinned to `0.2.1`.
+- Add `GET /healthz` for the HTTP transports. It returns 200 and does not call the backend. The image health check uses it when the transport is not stdio.
+- Run streamable HTTP stateless so replicas do not need sticky sessions.
+- Move blocking search and Price Beat HTTP calls off the event loop with `asyncio.to_thread`. Timeouts and the search 401 retry stay the same. Price Beat remains a relay.
+- Log search completions as status, item count, and latency. `LOG_LEVEL` selects the log level. Full search bodies are not logged at INFO.
+- Document production hosting: one deployment per retailer, HTTP paths, TLS at the load balancer, bearer or an edge in front of public agents.
+- After PyPI and GHCR publish, the release workflow tries `mcp-publisher` with GitHub OIDC. A registry failure leaves the package and image published.
+
 ## 0.2.0
 
 - Publish this tree from [particular-audience-agentic-commerce-mcp](https://github.com/Particular-Audience/particular-audience-agentic-commerce-mcp). The tree was imported from the public [adaptive-transformer-search-mcp](https://github.com/Particular-Audience/adaptive-transformer-search-mcp) commit `09c8f09` (`release/v0.2.0`). The MCP server name is `particular-audience-agentic-commerce`. Tool names are unchanged. Price Beat stays a relay with input validation only.

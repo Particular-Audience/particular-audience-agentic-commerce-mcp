@@ -28,8 +28,10 @@ Configuration:
     - HOST: HTTP bind host (default: 127.0.0.1). Ignored for stdio.
     - PORT: HTTP bind port (default: 3000). Ignored for stdio.
     - MESSAGE_PATH: SSE message path (default: /mcp/messages/). SSE only.
+    - LOG_LEVEL: DEBUG, INFO, WARNING, ERROR, or CRITICAL (default: INFO).
 """
 
+import asyncio
 import hmac
 import os
 import sys
@@ -43,6 +45,9 @@ import requests
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from mcp.server.fastmcp import FastMCP, Context
+from mcp.server.transport_security import TransportSecuritySettings
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 from price_beat import demo_search_products, register_price_beat_tools
 
 # Import dotenv for environment variable loading
@@ -51,13 +56,27 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
+_LOG_LEVEL_NAMES = {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}
+
+
+def configured_log_level() -> str:
+    """LOG_LEVEL name. Unknown values fall back to INFO."""
+    raw = os.environ.get("LOG_LEVEL", "INFO").strip().upper()
+    if raw not in _LOG_LEVEL_NAMES:
+        return "INFO"
+    return raw
+
+
 # Logs go to stderr. stdout is reserved for the stdio MCP transport.
+_LOG_LEVEL = configured_log_level()
 logging.basicConfig(
-    level=logging.INFO,
+    level=getattr(logging, _LOG_LEVEL),
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[logging.StreamHandler(sys.stderr)],
 )
 logger = logging.getLogger("mcp_search_server")
+if os.environ.get("LOG_LEVEL", "INFO").strip().upper() not in _LOG_LEVEL_NAMES:
+    logger.warning("LOG_LEVEL %r is not a known level. Using INFO.", os.environ.get("LOG_LEVEL"))
 
 # Service configuration from environment variables.
 # Read at import so a .env loaded above is visible. Live mode checks the
@@ -131,6 +150,12 @@ def apply_http_settings(server: FastMCP, transport: str) -> tuple[str, int, str]
     server.settings.port = port
     if transport == "sse":
         server.settings.message_path = message_path
+    # Loopback keeps the SDK DNS-rebinding check. A published port sits behind
+    # the load balancer, which is the Host-header boundary.
+    if host.strip().lower() not in {"127.0.0.1", "localhost", "::1"}:
+        server.settings.transport_security = TransportSecuritySettings(
+            enable_dns_rebinding_protection=False,
+        )
     return host, port, message_path
 
 
@@ -143,6 +168,9 @@ class _InboundBearer:
 
     async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
         if scope.get("type") != "http":
+            await self.app(scope, receive, send)
+            return
+        if scope.get("path") == "/healthz":
             await self.app(scope, receive, send)
             return
         presented = b""
@@ -214,7 +242,12 @@ def run_server(server: FastMCP, transport: str) -> None:
     app = server.sse_app() if transport == "sse" else server.streamable_http_app()
     import uvicorn
 
-    config = uvicorn.Config(_InboundBearer(app, token), host=host, port=port, log_level="info")
+    config = uvicorn.Config(
+        _InboundBearer(app, token),
+        host=host,
+        port=port,
+        log_level=configured_log_level().lower(),
+    )
     uvicorn.Server(config).run()
 
 # Core models
@@ -242,6 +275,16 @@ class SearchResponse(BaseModel):
     suggestions: Optional[List[str]] = None
     redirect_url: Optional[Dict[str, Any]] = None
     execution_time_ms: Optional[int] = None
+
+def _post_form(url: str, form_data: dict, headers: dict, timeout: int):
+    """Blocking token POST. Called via asyncio.to_thread. Timeout is seconds."""
+    return requests.post(url, data=form_data, headers=headers, timeout=timeout)
+
+
+def _post_json(url: str, body: dict, headers: dict, timeout: int):
+    """Blocking search POST. Called via asyncio.to_thread. Timeout is seconds."""
+    return requests.post(url, json=body, headers=headers, timeout=timeout)
+
 
 # Auth function
 async def get_auth_token(client_id: str = None) -> str:
@@ -291,11 +334,12 @@ async def get_auth_token(client_id: str = None) -> str:
         if client_secret:
             form_data['client_secret'] = client_secret
         
-        response = requests.post(
+        response = await asyncio.to_thread(
+            _post_form,
             AUTH_ENDPOINT,
-            data=form_data,
-            headers={"Content-Type": "application/x-www-form-urlencoded"},
-            timeout=10
+            form_data,
+            {"Content-Type": "application/x-www-form-urlencoded"},
+            10,
         )
         response.raise_for_status()
         
@@ -413,8 +457,6 @@ async def perform_search(
             detail="SEARCH_API_ENDPOINT environment variable is required for live search",
         )
 
-    logger.info(f"Searching for '{query}' on website {CLIENT_ID}")
-    
     # Generate scope dictionary from filters
     scope = {}
     if filters:
@@ -445,7 +487,7 @@ async def perform_search(
 
     if sort_fields:
         sort_fields_list = [{sort_field.field: {"order": sort_field.order, "type": sort_field.type}} for sort_field in sort_fields]
-        logger.info(f"Sort fields: {sort_fields_list}")
+        logger.debug("Sort fields: %s", sort_fields_list)
     else:
         sort_fields_list = None
     
@@ -467,15 +509,16 @@ async def perform_search(
     for attempt in range(max_retries):
         try:
             token = await get_auth_token(client_id=CLIENT_ID)
-            logger.info(f"Sending search request (attempt {attempt+1}): {json.dumps(search_request)[:500]}...")
-            response = requests.post(
+            logger.debug("Sending search request attempt %s", attempt + 1)
+            response = await asyncio.to_thread(
+                _post_json,
                 SEARCH_API_ENDPOINT,
-                json=search_request,
-                headers={
+                search_request,
+                {
                     "Authorization": f"Bearer {token}",
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
                 },
-                timeout=15
+                15,
             )
             if response.status_code == 401:
                 logger.warning(f"Received 401 Unauthorized from search API (attempt {attempt+1}). Invalidating token cache and retrying...")
@@ -491,8 +534,18 @@ async def perform_search(
             if data.get("type") == -1:
                 raise HTTPException(status_code=500, detail="Search API reported a failed request")
             payload = data.get("payload") or {}
-            logger.info(f"Search API response: {payload}")
             execution_time_ms = int((time.time() - start_time) * 1000)
+            rows_for_log = payload.get("result")
+            if rows_for_log is None:
+                rows_for_log = payload.get("results", [])
+            item_count = len(rows_for_log) if isinstance(rows_for_log, list) else 0
+            logger.info(
+                "Search completed status=%s items=%s latency_ms=%s",
+                response.status_code,
+                item_count,
+                execution_time_ms,
+            )
+            logger.debug("Search response keys: %s", sorted(payload) if isinstance(payload, dict) else type(payload).__name__)
             total_results = payload.get("total_results", 0)
             page_size = size
             total_pages = max(1, (total_results + page_size - 1) // page_size)
@@ -518,16 +571,33 @@ async def perform_search(
                 execution_time_ms=execution_time_ms
             )
         except requests.HTTPError as e:
-            if hasattr(e.response, 'status_code') and e.response.status_code == 401:
-                logger.warning(f"HTTPError 401 on attempt {attempt+1}: {e}")
+            status = getattr(getattr(e, "response", None), "status_code", 0)
+            latency_ms = int((time.time() - start_time) * 1000)
+            if status == 401:
+                logger.warning(
+                    "Search unauthorized status=%s latency_ms=%s attempt=%s",
+                    status,
+                    latency_ms,
+                    attempt + 1,
+                )
                 if CLIENT_ID in token_cache:
                     del token_cache[CLIENT_ID]
                 if attempt < max_retries - 1:
                     continue
-            logger.error(f"Search failed with HTTPError: {e}")
+            logger.error(
+                "Search failed status=%s latency_ms=%s error=%s",
+                status,
+                latency_ms,
+                type(e).__name__,
+            )
             raise HTTPException(status_code=500, detail=f"Search operation failed: {e}")
         except Exception as e:
-            logger.error(f"Search failed: {e}")
+            logger.error(
+                "Search failed status=%s latency_ms=%s error=%s",
+                0,
+                int((time.time() - start_time) * 1000),
+                type(e).__name__,
+            )
             raise HTTPException(status_code=500, detail=f"Search operation failed: {e}")
     # If we exit the loop, all retries failed
     raise HTTPException(status_code=500, detail="Search operation failed after multiple retries due to authentication errors.")
@@ -567,8 +637,16 @@ mcp_server = FastMCP(
         "Demo mode (ATS_MCP_DEMO=1) returns illustrative products and a non-redeemable DEMO-PB-XXXX code."
     ),
     lifespan=server_lifespan,
-    log_level="INFO",
+    log_level=_LOG_LEVEL,  # type: ignore[arg-type]
+    # One transport per request. Replicas do not share session memory.
+    stateless_http=True,
 )
+
+
+@mcp_server.custom_route("/healthz", methods=["GET"], include_in_schema=False)
+async def healthz(_request: Request) -> JSONResponse:
+    """Liveness for HTTP transports. Does not call search or Price Beat."""
+    return JSONResponse({"status": "ok"})
 
 # Register MCP tools
 @mcp_server.tool("search")
