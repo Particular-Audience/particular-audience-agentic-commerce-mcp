@@ -58,7 +58,7 @@ def assert_packaging() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     if project["name"] != "particular-audience-agentic-commerce-mcp":
         raise AssertionError(f"distribution name is {project['name']!r}")
-    if project["version"] != "0.2.1":
+    if project["version"] != "0.2.2":
         raise AssertionError(f"version is {project['version']!r}")
     script = project["scripts"].get(ENTRY_POINT)
     if script != "mcp_search_server:main":
@@ -73,7 +73,7 @@ def assert_packaging() -> None:
         raise AssertionError("glama.json schema does not match the Glama server schema")
 
     registry = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
-    if registry.get("name") != "io.github.particular-audience/particular-audience-agentic-commerce":
+    if registry.get("name") != "io.github.Particular-Audience/particular-audience-agentic-commerce":
         raise AssertionError(f"server.json name is {registry.get('name')!r}")
     description = registry.get("description") or ""
     if not description or len(description) > 100:

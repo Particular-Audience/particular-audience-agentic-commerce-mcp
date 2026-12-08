@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Use the registry name `io.github.Particular-Audience/particular-audience-agentic-commerce` in `server.json`, the README ownership marker, and the image label. The GitHub organization login is `Particular-Audience`, which is the namespace OIDC can publish.
+
 ## 0.2.1
 
 - Add the MCP registry ownership marker to the README and an OCI image label plus a `server.json` OCI package pinned to `0.2.1`.
