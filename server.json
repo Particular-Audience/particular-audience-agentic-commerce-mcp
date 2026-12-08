@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Particular-Audience/particular-audience-agentic-commerce",
   "title": "Particular Audience Agentic Commerce MCP",
-  "description": "Search and Price Beat for shopping agents. Email hello@particularaudience.com for live access.",
+  "description": "Hybrid MCP: ATS product search plus offers (offer price, price beat, supplier-funded).",
   "version": "0.2.2",
   "repository": {
     "url": "https://github.com/Particular-Audience/particular-audience-agentic-commerce-mcp",
