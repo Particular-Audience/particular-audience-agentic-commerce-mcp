@@ -19,6 +19,7 @@ and is not calculated here. Search credentials are never sent.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -1137,7 +1138,8 @@ def register_price_beat_tools(mcp: Any, settings: Optional[PriceBeatSettings] = 
             Next, only when offer_state is approved and the user wants a code: issue_price_beat_coupon. Checkout then submits that code via ACP or UCP discounts.codes or the retailer site. This tool does not apply the discount.
             """
 
-            return run_check(
+            return await asyncio.to_thread(
+                run_check,
                 resolved,
                 relay,
                 product_url,
@@ -1168,7 +1170,14 @@ def register_price_beat_tools(mcp: Any, settings: Optional[PriceBeatSettings] = 
                 """
 
                 del currency, locale
-                return issue_coupon(resolved, relay, product_url, customer_id, sku)
+                return await asyncio.to_thread(
+                    issue_coupon,
+                    resolved,
+                    relay,
+                    product_url,
+                    customer_id,
+                    sku,
+                )
 
             names.append("issue_price_beat_coupon")
             if resolved.demo:

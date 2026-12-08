@@ -2,7 +2,7 @@
 #
 # PyPI: trusted publishing (OIDC). GitHub environment name: pypi.
 # GHCR: GITHUB_TOKEN with packages: write.
-# The tag must match pyproject version, e.g. v0.2.0 for version 0.2.0.
+# The tag must match pyproject version, e.g. v0.2.1 for version 0.2.1.
 # Required repo settings are documented in README.md under "Releasing".
 
 name: Release
@@ -33,6 +33,10 @@ jobs:
         run: uv run --python 3.11 python tests/smoke_demo.py
       - name: README demo examples match demo output
         run: uv run --python 3.11 python tests/test_readme_examples.py
+      - name: HTTP hosting checks
+        run: uv run --python 3.11 python tests/test_http_hosting.py
+      - name: Search log redaction
+        run: uv run --python 3.11 python tests/test_search_logging.py
 
   publish-image:
     name: Publish container image
@@ -91,3 +95,27 @@ jobs:
         run: uv build
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-registry:
+    name: Publish MCP registry
+    needs:
+      - publish-pypi
+      - publish-image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mcp-publisher
+        continue-on-error: true
+        run: |
+          curl -fsSL -o mcp-publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz"
+          tar xzf mcp-publisher.tar.gz mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/mcp-publisher
+      - name: Publish server.json
+        continue-on-error: true
+        run: |
+          echo "PyPI and GHCR are already published. A failure here leaves them in place."
+          mcp-publisher login github-oidc
+          mcp-publisher publish

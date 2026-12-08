@@ -15,7 +15,8 @@ FROM python:3.11-slim
 
 LABEL org.opencontainers.image.source="https://github.com/Particular-Audience/particular-audience-agentic-commerce-mcp" \
       org.opencontainers.image.description="Particular Audience Agentic Commerce MCP server" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="MIT" \
+      io.modelcontextprotocol.server.name="io.github.particular-audience/particular-audience-agentic-commerce"
 
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin mcp
 
@@ -30,5 +31,9 @@ USER mcp
 ENV MCP_TRANSPORT=stdio \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
+
+# stdio has no port. HTTP transports probe /healthz, which does not call the backend.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import os,sys,urllib.request; t=os.environ.get('MCP_TRANSPORT','stdio').strip().lower(); sys.exit(0) if t in ('','stdio') else urllib.request.urlopen('http://127.0.0.1:%s/healthz' % os.environ.get('PORT','3000'), timeout=3)"
 
 ENTRYPOINT ["particular-audience-agentic-commerce-mcp"]
