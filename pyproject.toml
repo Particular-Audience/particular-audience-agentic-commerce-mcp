@@ -1,6 +1,6 @@
 [project]
 name = "particular-audience-agentic-commerce-mcp"
-version = "0.2.2"
+version = "0.2.3"
 description = "Hybrid MCP: ATS product search plus offers (offer price, price beat, supplier-funded)."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -260,10 +260,10 @@ CLIENT_ID="your_client_id" CLIENT_SHORTCODE="your_client_shortcode" CLIENT_SECRE
 
 ### Docker
 
-The image runs as uid 10001, builds with no secrets, and defaults to stdio. Pass `-i` so the client can write to the server's stdin. After the `v0.2.2` image is published:
+The image runs as uid 10001, builds with no secrets, and defaults to stdio. Pass `-i` so the client can write to the server's stdin. After the `v0.2.3` image is published:
 
 ```bash
-docker run -i --rm -e ATS_MCP_DEMO=1 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.2
+docker run -i --rm -e ATS_MCP_DEMO=1 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3
 ```
 
 From this repository:
@@ -275,16 +275,16 @@ docker build -t particular-audience-agentic-commerce-mcp . && docker run -i --rm
 Live container, stdio:
 
 ```bash
-docker run -i --rm --env-file .env ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.2
+docker run -i --rm --env-file .env ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3
 ```
 
 SSE and streamable HTTP are optional. `HOST` defaults to `127.0.0.1`. Set `HOST=0.0.0.0` when a container should publish the port. `PORT` applies to both HTTP transports. `MESSAGE_PATH` is read only when `MCP_TRANSPORT=sse`. Streamable HTTP is served at `/mcp`. Set `MCP_INBOUND_BEARER_TOKEN` to require `Authorization: Bearer <token>` on SSE and streamable HTTP. Stdio ignores that variable. Leave it unset to allow unauthenticated HTTP, which is appropriate only on localhost.
 
 ```bash
-docker run --rm -p 3000:3000 -e MCP_TRANSPORT=sse -e ATS_MCP_DEMO=1 -e PORT=3000 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.2
+docker run --rm -p 3000:3000 -e MCP_TRANSPORT=sse -e ATS_MCP_DEMO=1 -e PORT=3000 ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3
 ```
 
-A Docker client uses the same `mcpServers` entry as below, with `command` set to `docker` and `args` set to `run`, `-i`, `--rm`, the `-e` flags, and `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.2`.
+A Docker client uses the same `mcpServers` entry as below, with `command` set to `docker` and `args` set to `run`, `-i`, `--rm`, the `-e` flags, and `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3`.
 
 ## Client configuration
 
@@ -344,6 +344,8 @@ A `.env` file in the working directory is loaded when present. See `env.sample`.
 
 ## Hosting in production
 
+A step by step AWS guide for Romel's team is in [docs/REMOTE_HOSTING.md](docs/REMOTE_HOSTING.md).
+
 This server is single-tenant. Run one deployment per retailer. That process holds one retailer's search credentials and one Price Beat retailer id. Do not point two retailers at the same process.
 
 Live mode needs `CLIENT_ID`, `CLIENT_SHORTCODE`, `CLIENT_SECRET`, `AUTH_ENDPOINT`, and `SEARCH_API_ENDPOINT`. Price Beat also needs `ENABLE_PRICE_BEAT`, `PRICE_BEAT_API_ENDPOINT`, and `PRICE_BEAT_RETAILER`. Leave `ATS_MCP_DEMO` unset.
@@ -376,7 +378,7 @@ If the admin form asks for build steps instead of this repository's Dockerfile, 
 
 ### Releasing
 
-Publishing is manual. Nothing in this repo is published by a pull request. On a tag named `v` plus the `pyproject.toml` version (for this release, `v0.2.2`), `.github/workflows/release.yml` publishes without committed secrets:
+Publishing is manual. Nothing in this repo is published by a pull request. On a tag named `v` plus the `pyproject.toml` version (for this release, `v0.2.3`), `.github/workflows/release.yml` publishes without committed secrets:
 
 - Pushes `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:<version>` and `:latest` using `GITHUB_TOKEN`.
 - Builds the sdist and wheel with `uv build` and uploads them to PyPI with [trusted publishing](https://docs.pypi.org/trusted-publishers/) (OIDC). The PyPI project name is `particular-audience-agentic-commerce-mcp`.
@@ -394,7 +396,7 @@ Repo settings required before the first tag:
 3. The release jobs set their own permissions (`packages: write` for the image, `id-token: write` for PyPI and the registry). The repository Actions default can stay read-only. No personal access token is stored in the repo.
 4. After the first image push, open the `particular-audience-agentic-commerce-mcp` package on ghcr.io and set the visibility to public if `docker pull` should work without a login.
 
-Then push the tag `v0.2.2`. The workflow rejects a tag that does not match `project.version`.
+Then push the tag `v0.2.3`. The workflow rejects a tag that does not match `project.version`.
 
 ## License
 

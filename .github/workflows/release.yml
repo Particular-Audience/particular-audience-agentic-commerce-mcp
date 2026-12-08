@@ -2,7 +2,7 @@
 #
 # PyPI: trusted publishing (OIDC). GitHub environment name: pypi.
 # GHCR: GITHUB_TOKEN with packages: write.
-# The tag must match pyproject version, e.g. v0.2.2 for version 0.2.2.
+# The tag must match pyproject version, e.g. v0.2.3 for version 0.2.3.
 # Required repo settings are documented in README.md under "Releasing".
 
 name: Release
@@ -91,6 +91,23 @@ jobs:
             echo "Push a tag named v${version}."
             exit 1
           fi
+          python3 - << 'PY'
+          import json, tomllib
+          version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          doc = json.load(open("server.json"))
+          if doc["version"] != version:
+              raise SystemExit(f"server.json version {doc['version']} != {version}")
+          for pkg in doc["packages"]:
+              if pkg.get("registryType") == "pypi" and pkg.get("version") != version:
+                  raise SystemExit("PyPI package version is out of sync")
+              if pkg.get("registryType") == "oci":
+                  if "version" in pkg:
+                      raise SystemExit("OCI package must not have a version field")
+                  ident = pkg.get("identifier") or ""
+                  if not ident.endswith(":" + version):
+                      raise SystemExit(f"OCI identifier {ident} is not pinned to {version}")
+          print(f"server.json versions match {version}")
+          PY
       - name: Build sdist and wheel
         run: uv build
       - name: Publish to PyPI

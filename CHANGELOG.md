@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3
+
+- Drop the `version` field from the OCI package in `server.json`. The image tag in `identifier` is the version (`ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3`).
+- Add [docs/REMOTE_HOSTING.md](docs/REMOTE_HOSTING.md) for hosting the HTTP server on AWS.
+
 ## 0.2.2
 
 - Use the registry name `io.github.Particular-Audience/particular-audience-agentic-commerce` in `server.json`, the README ownership marker, and the image label. The GitHub organization login is `Particular-Audience`, which is the namespace OIDC can publish.
