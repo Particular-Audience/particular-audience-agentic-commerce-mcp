@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+.uv
+uv.lock
+.env
+**/__pycache__
+*.py[cod]
+*.egg-info
+dist
+build
+tests
+.cursor
+.specstory
+*.log
+Dockerfile
+docker-compose*.yml
