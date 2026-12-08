@@ -58,7 +58,7 @@ def assert_packaging() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     if project["name"] != "particular-audience-agentic-commerce-mcp":
         raise AssertionError(f"distribution name is {project['name']!r}")
-    if project["version"] != "0.2.3":
+    if project["version"] != "0.2.4":
         raise AssertionError(f"version is {project['version']!r}")
     script = project["scripts"].get(ENTRY_POINT)
     if script != "mcp_search_server:main":
@@ -85,17 +85,14 @@ def assert_packaging() -> None:
         raise AssertionError(f"server.json packages are {packages!r}")
     if (packages[0].get("transport") or {}).get("type") != "stdio":
         raise AssertionError("server.json package transport is not stdio")
-    oci = [item for item in packages if item.get("registryType") == "oci"]
-    if len(oci) != 1:
-        raise AssertionError(f"server.json OCI packages are {oci!r}")
-    if "version" in oci[0]:
-        raise AssertionError("OCI package must not have a version field")
-    expected_image = (
-        "ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:"
-        + project["version"]
-    )
-    if oci[0].get("identifier") != expected_image:
-        raise AssertionError(f"OCI identifier is {oci[0].get('identifier')!r}")
+    if packages[0].get("version") != project["version"]:
+        raise AssertionError("PyPI package version does not match pyproject")
+    if any(item.get("registryType") == "oci" for item in packages):
+        raise AssertionError("server.json must not list the GHCR image")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    marker = "mcp-name: io.github.Particular-Audience/particular-audience-agentic-commerce"
+    if marker not in readme:
+        raise AssertionError("README is missing the PyPI mcp-name marker")
 
     smithery = (ROOT / "smithery.yaml").read_text(encoding="utf-8")
     if "startCommand" not in smithery or "stdio" not in smithery:
@@ -133,10 +130,24 @@ async def _session_checks(command: str, args: list[str], env: dict[str, str], cw
             names = {tool.name for tool in listed.tools}
             if names != DEMO_TOOLS:
                 raise AssertionError(f"tools/list returned {sorted(names)}")
+            read_only = {"search", "filtered_search", "sorted_search", "check_price_beat"}
             for tool in listed.tools:
                 text = tool.description or ""
                 if "Next" not in text and "next" not in text:
                     raise AssertionError(f"{tool.name} description does not say what comes next: {text!r}")
+                ann = tool.annotations
+                if ann is None or not ann.title:
+                    raise AssertionError(f"{tool.name} is missing a title annotation")
+                if ann.openWorldHint is not True or ann.destructiveHint is not False:
+                    raise AssertionError(f"{tool.name} hints are {ann}")
+                if tool.name in read_only:
+                    if ann.readOnlyHint is not True or ann.idempotentHint is not True:
+                        raise AssertionError(f"{tool.name} should be a read-only idempotent hint: {ann}")
+                elif tool.name == "issue_price_beat_coupon":
+                    if ann.readOnlyHint is not False or ann.idempotentHint is not False:
+                        raise AssertionError(f"{tool.name} coupon hints are {ann}")
+                else:
+                    raise AssertionError(f"unexpected tool {tool.name}")
 
             resources = await session.list_resources()
             uris = {str(item.uri) for item in resources.resources}

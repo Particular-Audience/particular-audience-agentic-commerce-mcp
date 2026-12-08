@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.4
+
+- List only the PyPI package in `server.json`. The GHCR image stays in the release workflow and is not sent to the registry while it is private.
+- Add tool annotations for search, `check_price_beat`, and `issue_price_beat_coupon`. Add `.mcp.json` and a Glama score badge.
+
 ## 0.2.3
 
 - Drop the `version` field from the OCI package in `server.json`. The image tag in `identifier` is the version (`ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3`).

@@ -8,7 +8,7 @@ There is no Particular Audience hosted public endpoint yet. You run it, or you s
 
 The container listens for MCP on streamable HTTP at `/mcp` when `MCP_TRANSPORT=streamable-http`. `GET /healthz` returns 200 and does not call Particular Audience. The process is stateless: each request is independent, so you can run several tasks behind a load balancer without sticky sessions.
 
-The image is `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3`. It runs as uid 10001 and expects plain HTTP. Put TLS on the load balancer.
+The image is `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.4`. It runs as uid 10001 and expects plain HTTP. Put TLS on the load balancer.
 
 The server is single-tenant. One running service holds one retailer's search credentials and one Price Beat retailer id. Do not point two retailers at the same task.
 
@@ -29,7 +29,7 @@ App Runner is the simpler option when you want one service and less networking. 
 
 ## Image
 
-Pull `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3`.
+Pull `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.4`.
 
 The GHCR package may be private. Two ways to get it onto AWS:
 
@@ -41,9 +41,9 @@ Mirror:
 ```bash
 aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin <account>.dkr.ecr.ap-southeast-2.amazonaws.com
 echo <github-token> | docker login ghcr.io -u <github-user> --password-stdin
-docker pull ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3
-docker tag ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3 <account>.dkr.ecr.ap-southeast-2.amazonaws.com/particular-audience-agentic-commerce-mcp:0.2.3
-docker push <account>.dkr.ecr.ap-southeast-2.amazonaws.com/particular-audience-agentic-commerce-mcp:0.2.3
+docker pull ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.4
+docker tag ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.4 <account>.dkr.ecr.ap-southeast-2.amazonaws.com/particular-audience-agentic-commerce-mcp:0.2.4
+docker push <account>.dkr.ecr.ap-southeast-2.amazonaws.com/particular-audience-agentic-commerce-mcp:0.2.4
 ```
 
 ## Environment and secrets
@@ -137,7 +137,7 @@ Keep the `packages` entries. The remote is an extra way to connect. Publishing s
 
 ## Checklist
 
-1. Mirror `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.3` into ECR.
+1. Mirror `ghcr.io/particular-audience/particular-audience-agentic-commerce-mcp:0.2.4` into ECR.
 2. Store the retailer's live values in Secrets Manager.
 3. Create one Fargate or App Runner service for that retailer.
 4. Set `MCP_TRANSPORT=streamable-http`, `HOST=0.0.0.0`, `PORT=3000`.

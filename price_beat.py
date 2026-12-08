@@ -31,6 +31,7 @@ from typing import Any, Callable, Mapping, Optional, Protocol
 from urllib.parse import urlsplit, urlunsplit
 
 import requests
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger("mcp_search_server.price_beat")
@@ -1123,7 +1124,17 @@ def register_price_beat_tools(mcp: Any, settings: Optional[PriceBeatSettings] = 
         else:
             logger.info("Price Beat check registered (auth=%s).", resolved.auth_mode)
 
-        @mcp.tool("check_price_beat")
+        @mcp.tool(
+            "check_price_beat",
+            title="Check for an offer",
+            annotations=ToolAnnotations(
+                title="Check for an offer",
+                readOnlyHint=True,
+                destructiveHint=False,
+                idempotentHint=True,
+                openWorldHint=True,
+            ),
+        )
         async def check_price_beat(
             product_url: str,
             sku: Optional[str] = None,
@@ -1155,7 +1166,21 @@ def register_price_beat_tools(mcp: Any, settings: Optional[PriceBeatSettings] = 
 
         if resolved.demo or resolved.coupons_enabled():
 
-            @mcp.tool("issue_price_beat_coupon")
+            @mcp.tool(
+                "issue_price_beat_coupon",
+                title="Retrieve an offer code",
+                annotations=ToolAnnotations(
+                    title="Retrieve an offer code",
+                    # A financial retrieval, not a local read. The coupon service
+                    # may hand out a code. This server does not redeem or delete it.
+                    readOnlyHint=False,
+                    destructiveHint=False,
+                    # Repeat calls are not collapsed. The coupon service may not
+                    # return the same code twice. That is unconfirmed, so not idempotent.
+                    idempotentHint=False,
+                    openWorldHint=True,
+                ),
+            )
             async def issue_price_beat_coupon(
                 product_url: str,
                 customer_id: str,

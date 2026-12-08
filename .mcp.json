@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "particular-audience-agentic-commerce": {
+      "command": "uvx",
+      "args": ["particular-audience-agentic-commerce-mcp"],
+      "env": { "ATS_MCP_DEMO": "1" }
+    }
+  }
+}
