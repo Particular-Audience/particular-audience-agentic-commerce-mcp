@@ -58,7 +58,7 @@ class _MCP:
     def __init__(self) -> None:
         self.tools: dict = {}
 
-    def tool(self, name: str):
+    def tool(self, name: str, **_hints):
         def decorate(fn):
             self.tools[name] = fn
             return fn

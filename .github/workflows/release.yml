@@ -2,7 +2,7 @@
 #
 # PyPI: trusted publishing (OIDC). GitHub environment name: pypi.
 # GHCR: GITHUB_TOKEN with packages: write.
-# The tag must match pyproject version, e.g. v0.2.3 for version 0.2.3.
+# The tag must match pyproject version, e.g. v0.2.4 for version 0.2.4.
 # Required repo settings are documented in README.md under "Releasing".
 
 name: Release
@@ -97,15 +97,11 @@ jobs:
           doc = json.load(open("server.json"))
           if doc["version"] != version:
               raise SystemExit(f"server.json version {doc['version']} != {version}")
+          if any(pkg.get("registryType") == "oci" for pkg in doc["packages"]):
+              raise SystemExit("server.json must not list the GHCR image")
           for pkg in doc["packages"]:
               if pkg.get("registryType") == "pypi" and pkg.get("version") != version:
                   raise SystemExit("PyPI package version is out of sync")
-              if pkg.get("registryType") == "oci":
-                  if "version" in pkg:
-                      raise SystemExit("OCI package must not have a version field")
-                  ident = pkg.get("identifier") or ""
-                  if not ident.endswith(":" + version):
-                      raise SystemExit(f"OCI identifier {ident} is not pinned to {version}")
           print(f"server.json versions match {version}")
           PY
       - name: Build sdist and wheel

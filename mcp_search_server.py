@@ -45,6 +45,7 @@ import requests
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from mcp.server.fastmcp import FastMCP, Context
+from mcp.types import ToolAnnotations
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -651,8 +652,23 @@ async def healthz(_request: Request) -> JSONResponse:
     """Liveness for HTTP transports. Does not call search or Price Beat."""
     return JSONResponse({"status": "ok"})
 
+def _hints(title: str, *, read_only: bool, idempotent: bool) -> ToolAnnotations:
+    """Hints for tools/list. openWorldHint is true because live calls leave this process."""
+    return ToolAnnotations(
+        title=title,
+        readOnlyHint=read_only,
+        destructiveHint=False,
+        idempotentHint=idempotent,
+        openWorldHint=True,
+    )
+
+
 # Register MCP tools
-@mcp_server.tool("search")
+@mcp_server.tool(
+    "search",
+    title="Search products",
+    annotations=_hints("Search products", read_only=True, idempotent=True),
+)
 async def search(
     query: str,
     start: int = 0,
@@ -683,7 +699,11 @@ async def search(
     )
 
 # Add specialized search tool
-@mcp_server.tool("filtered_search")
+@mcp_server.tool(
+    "filtered_search",
+    title="Search with filters",
+    annotations=_hints("Search with filters", read_only=True, idempotent=True),
+)
 async def filtered_search(
     query: str,
     filters: List[FilterSpec],
@@ -714,7 +734,11 @@ async def filtered_search(
     )
 
 # Add sorted search tool
-@mcp_server.tool("sorted_search")
+@mcp_server.tool(
+    "sorted_search",
+    title="Search with a sort",
+    annotations=_hints("Search with a sort", read_only=True, idempotent=True),
+)
 async def sorted_search(
     query: str,
     sort: List[SortSpec],
