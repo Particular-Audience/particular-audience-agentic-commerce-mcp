@@ -1,5 +1,6 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "name": "particular-audience-agentic-commerce",
+  "description": "Search and Price Beat for shopping agents. Email hello@particularaudience.com for live access.",
   "maintainers": ["jameswstaylor"]
 }

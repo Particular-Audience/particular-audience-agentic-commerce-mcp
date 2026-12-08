@@ -3,6 +3,7 @@
 ## 0.2.2
 
 - Use the registry name `io.github.Particular-Audience/particular-audience-agentic-commerce` in `server.json`, the README ownership marker, and the image label. The GitHub organization login is `Particular-Audience`, which is the namespace OIDC can publish.
+- Tell testers to email hello@particularaudience.com for live access, in the README, the demo notices, and the missing-credentials error.
 
 ## 0.2.1
 

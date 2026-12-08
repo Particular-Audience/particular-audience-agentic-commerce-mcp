@@ -42,6 +42,7 @@ DEMO_NO_OFFER_URL = "https://example.com/products/no-offer-sku"
 SIMULATION_NOTICE = (
     "SIMULATION: canned Price Beat result. No Particular Audience API was called."
 )
+LIVE_ACCESS_NOTICE = "Email hello@particularaudience.com for live access."
 ILLUSTRATIVE_CURRENCY_NOTE = (
     "Illustrative demo currency. The amounts are the same example in the requested currency, "
     "not a live price and not a converted rate."
@@ -722,7 +723,7 @@ def demo_price_beat(
     result.simulation = True
     result.currency = code
     result.currency_note = currency_note
-    result.notice = SIMULATION_NOTICE + " " + currency_note
+    result.notice = SIMULATION_NOTICE + " " + currency_note + " " + LIVE_ACCESS_NOTICE
     return result
 
 

@@ -12,6 +12,10 @@ Demo mode needs no credentials. Search returns illustrative products on `example
 ATS_MCP_DEMO=1 uvx particular-audience-agentic-commerce-mcp
 ```
 
+## Get access
+
+Demo mode works with no setup. To use live Adaptive Transformer Search or Price Beat on your catalogue, email hello@particularaudience.com to get set up with Particular Audience. We'll issue your CLIENT_ID, CLIENT_SHORTCODE and CLIENT_SECRET, the endpoints, and Price Beat retailer settings.
+
 From a checkout of this repository, before the package is on PyPI:
 
 ```bash
@@ -60,7 +64,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
       "query": "walking shoes",
       "applied_filters": [],
       "applied_sort": [],
-      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search."
+      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Email hello@particularaudience.com for live access."
     },
     {
       "demo": true,
@@ -75,7 +79,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
       "query": "walking shoes",
       "applied_filters": [],
       "applied_sort": [],
-      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search."
+      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Email hello@particularaudience.com for live access."
     },
     {
       "demo": true,
@@ -90,7 +94,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
       "query": "walking shoes",
       "applied_filters": [],
       "applied_sort": [],
-      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search."
+      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Email hello@particularaudience.com for live access."
     },
     {
       "demo": true,
@@ -105,7 +109,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
       "query": "walking shoes",
       "applied_filters": [],
       "applied_sort": [],
-      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search."
+      "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Email hello@particularaudience.com for live access."
     }
   ],
   "pagination": {
@@ -117,7 +121,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
   "aggregations": {
     "demo": true,
     "illustrative": true,
-    "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Prices are illustrative. Filters and sort are not applied to this catalogue. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate.",
+    "notice": "DEMO: canned Adaptive Transformer Search result. No Particular Audience API was called. Unset ATS_MCP_DEMO and set CLIENT_ID, CLIENT_SHORTCODE, and CLIENT_SECRET for live search. Prices are illustrative. Filters and sort are not applied to this catalogue. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate. Email hello@particularaudience.com for live access.",
     "query": "walking shoes",
     "currency": "USD",
     "currency_note": "Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate.",
@@ -154,9 +158,9 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
   "coupon_eligible": true,
   "reason": "Illustrative approved offer. The demo backend reported discountedPrice below price. bestPrice is metadata only.",
   "rationale": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Illustrative approved offer. The demo backend reported discountedPrice below price. bestPrice is metadata only.",
-  "checked_at": "2026-12-08T16:53:08+00:00",
+  "checked_at": "2026-12-08T17:51:12+00:00",
   "simulation": true,
-  "notice": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate.",
+  "notice": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate. Email hello@particularaudience.com for live access.",
   "submission_state": "not_submitted",
   "application_state": "not_applied",
   "agent_redeems": false,
@@ -188,9 +192,9 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
   "coupon_eligible": false,
   "reason": "Illustrative no-offer. The demo backend did not approve a discount. Do not invent one.",
   "rationale": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Illustrative no-offer. The demo backend did not approve a discount. Do not invent one.",
-  "checked_at": "2026-12-08T16:53:08+00:00",
+  "checked_at": "2026-12-08T17:51:12+00:00",
   "simulation": true,
-  "notice": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate.",
+  "notice": "SIMULATION: canned Price Beat result. No Particular Audience API was called. Illustrative demo currency. The amounts are the same example in the requested currency, not a live price and not a converted rate. Email hello@particularaudience.com for live access.",
   "submission_state": "not_submitted",
   "application_state": "not_applied",
   "agent_redeems": false,
@@ -212,7 +216,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
   "amount": "7.1",
   "amount_units": "unconfirmed_api_units",
   "currency": "USD",
-  "expires_at": "2026-12-08T17:23:08+00:00",
+  "expires_at": "2026-12-08T18:21:12+00:00",
   "validity_window": "30 minutes",
   "validity_note": "Illustrative demo value. Not a live expiry. The code is a simulation and is non-redeemable.",
   "code_redeemable": false,
@@ -222,7 +226,7 @@ These are the JSON bodies the tools return in demo mode. `checked_at` and a coup
     "retailer": "demo",
     "amount": "7.1",
     "currency": "USD",
-    "expires_at": "2026-12-08T17:23:08+00:00",
+    "expires_at": "2026-12-08T18:21:12+00:00",
     "scope": "product_url"
   },
   "offer_state": "approved",

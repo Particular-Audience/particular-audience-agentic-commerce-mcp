@@ -48,7 +48,7 @@ from mcp.server.fastmcp import FastMCP, Context
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-from price_beat import demo_search_products, register_price_beat_tools
+from price_beat import LIVE_ACCESS_NOTICE, demo_search_products, register_price_beat_tools
 
 # Import dotenv for environment variable loading
 from dotenv import load_dotenv
@@ -389,7 +389,7 @@ def _demo_search_response(
         row["query"] = query
         row["applied_filters"] = _jsonable(filters or [])
         row["applied_sort"] = _jsonable(sort_fields or [])
-        row["notice"] = DEMO_NOTICE
+        row["notice"] = DEMO_NOTICE + " " + LIVE_ACCESS_NOTICE
         page.append(row)
     total = len(products)
     total_pages = max(1, (total + page_size - 1) // page_size)
@@ -397,6 +397,8 @@ def _demo_search_response(
         DEMO_NOTICE
         + " Prices are illustrative. Filters and sort are not applied to this catalogue. "
         + currency_note
+        + " "
+        + LIVE_ACCESS_NOTICE
     )
     return SearchResponse(
         results=page,
@@ -1114,7 +1116,8 @@ def main() -> None:
                 + ", ".join(LIVE_REQUIRED_ENV)
                 + ". Missing: "
                 + ", ".join(missing)
-                + ". Set them, or start demo mode with ATS_MCP_DEMO=1."
+                + ". Set them, or start demo mode with ATS_MCP_DEMO=1. "
+                + LIVE_ACCESS_NOTICE
             )
 
     if transport == "stdio":
